@@ -1,0 +1,57 @@
+Verified context kind-gpu-llm-orchestrator-lab and node node/gpu-llm-orchestrator-lab-control-plane
+namespace/gpu-orchestrator-team-a unchanged
+resourcequota/inference-demo unchanged
+limitrange/inference-demo unchanged
+serviceaccount/inference-demo unchanged
+role.rbac.authorization.k8s.io/inference-demo unchanged
+rolebinding.rbac.authorization.k8s.io/inference-demo unchanged
+pod/inference-demo unchanged
+namespace/gpu-orchestrator-team-b unchanged
+resourcequota/inference-demo unchanged
+limitrange/inference-demo unchanged
+serviceaccount/inference-demo unchanged
+role.rbac.authorization.k8s.io/inference-demo unchanged
+rolebinding.rbac.authorization.k8s.io/inference-demo unchanged
+pod/inference-demo unchanged
+pod/inference-demo condition met
+Namespace gpu-orchestrator-team-a
+NAME                           REQUEST                                                         LIMIT                                              AGE
+resourcequota/inference-demo   pods: 1/4, requests.cpu: 50m/200m, requests.memory: 16Mi/64Mi   limits.cpu: 250m/400m, limits.memory: 32Mi/128Mi   5m42s
+
+NAME                        CREATED AT
+limitrange/inference-demo   2026-12-06T02:39:22Z
+
+NAME                 READY   STATUS    RESTARTS   AGE
+pod/inference-demo   1/1     Running   0          5m40s
+pod/inference-demo
+Service account can list pods and get its demo pod
+Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:gpu-orchestrator-team-a:inference-demo" cannot list resource "pods" in API group "" in the namespace "gpu-orchestrator-team-b"
+Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:gpu-orchestrator-team-a:inference-demo" cannot list resource "secrets" in API group "" in the namespace "gpu-orchestrator-team-a"
+Error from server (Forbidden): roles.rbac.authorization.k8s.io is forbidden: User "system:serviceaccount:gpu-orchestrator-team-a:inference-demo" cannot create resource "roles" in API group "rbac.authorization.k8s.io" in the namespace "gpu-orchestrator-team-a"
+Error from server (Forbidden): error when creating "STDIN": pods "admission-probe" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "inference-demo" must set securityContext.allowPrivilegeEscalation=false)
+Error from server (Forbidden): error when creating "STDIN": pods "admission-probe" is forbidden: maximum cpu usage per Container is 300m, but limit is 350m
+Error from server (Forbidden): error when creating "STDIN": pods "admission-probe" is forbidden: exceeded quota: inference-demo, requested: limits.cpu=250m, used: limits.cpu=250m, limited: limits.cpu=400m
+LimitRange defaults {"limits": {"cpu": "100m", "memory": "32Mi"}, "requests": {"cpu": "50m", "memory": "16Mi"}}
+uid=65534(nobody) gid=65534(nobody) groups=65534(nobody)
+Token mount absent. Container cgroup cpu.max=25000 100000 memory.max=33554432
+pod/inference-demo condition met
+Namespace gpu-orchestrator-team-b
+NAME                           REQUEST                                                         LIMIT                                              AGE
+resourcequota/inference-demo   pods: 1/4, requests.cpu: 50m/200m, requests.memory: 16Mi/64Mi   limits.cpu: 250m/400m, limits.memory: 32Mi/128Mi   5m42s
+
+NAME                        CREATED AT
+limitrange/inference-demo   2026-12-06T02:39:23Z
+
+NAME                 READY   STATUS    RESTARTS   AGE
+pod/inference-demo   1/1     Running   0          5m41s
+pod/inference-demo
+Service account can list pods and get its demo pod
+Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:gpu-orchestrator-team-b:inference-demo" cannot list resource "pods" in API group "" in the namespace "gpu-orchestrator-team-a"
+Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:gpu-orchestrator-team-b:inference-demo" cannot list resource "secrets" in API group "" in the namespace "gpu-orchestrator-team-b"
+Error from server (Forbidden): roles.rbac.authorization.k8s.io is forbidden: User "system:serviceaccount:gpu-orchestrator-team-b:inference-demo" cannot create resource "roles" in API group "rbac.authorization.k8s.io" in the namespace "gpu-orchestrator-team-b"
+Error from server (Forbidden): error when creating "STDIN": pods "admission-probe" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "inference-demo" must set securityContext.allowPrivilegeEscalation=false)
+Error from server (Forbidden): error when creating "STDIN": pods "admission-probe" is forbidden: maximum cpu usage per Container is 300m, but limit is 350m
+Error from server (Forbidden): error when creating "STDIN": pods "admission-probe" is forbidden: exceeded quota: inference-demo, requested: limits.cpu=250m, used: limits.cpu=250m, limited: limits.cpu=400m
+LimitRange defaults {"limits": {"cpu": "100m", "memory": "32Mi"}, "requests": {"cpu": "50m", "memory": "16Mi"}}
+uid=65534(nobody) gid=65534(nobody) groups=65534(nobody)
+Token mount absent. Container cgroup cpu.max=25000 100000 memory.max=33554432

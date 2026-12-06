@@ -45,3 +45,15 @@ Content-Type: application/json
 Posting the same workload with a `workload_id` to `/api/v1/reservations` returns `201` on creation and `200` with the same reservation on replay. A request for 32 GB of simulated capacity returns `409` with `detail.code` set to `no_capacity`.
 
 All GPU values are simulation fixtures. Stage 1 supports one whole simulated GPU per request, keeps state in a single process, and loses reservations on restart. The automated HTTP checks ran in process through FastAPI TestClient. The host smoke test exercised health and inventory over localhost HTTP. See the [reproduction commands and localhost smoke steps](docs/STAGE1.md#reproduce-the-evidence).
+
+## Stage 2 Kubernetes workload plans
+
+`POST /api/v1/kubernetes/plans` maps a Stage 1 simulated placement to a CPU demo plan for `team-a` or `team-b`. Each plan includes the placement rationale and a namespace, quota, limit range, service account, namespaced RBAC, and Restricted Pod Security-compatible Pod. The API renders the manifests locally. The lab verifier applies them to the dedicated `gpu-llm-orchestrator-lab` Kind cluster.
+
+| Evidence | Result |
+| --- | --- |
+| [Offline checks](docs/evidence/stage2/offline.txt) | 19 tests passed, including all 10 Stage 1 tests. The standalone GPU example rendered and parsed with integer GPU request and limit of 1. |
+| [Dedicated lab preflight](docs/evidence/stage2/preflight.txt) | Single Kind control plane became Ready using the ignored local kubeconfig. |
+| [Live Kubernetes checks](docs/evidence/stage2/live.txt) | Both CPU demo Pods ran with 250m CPU and 32 MiB memory cgroup limits. Own-namespace Pod reads worked. Cross-team reads, privileged actions and invalid Pod admissions were denied. |
+
+GPU selection remains simulated. Physical GPU execution, VRAM enforcement, MIG, fractional GPUs and network isolation are outside the verified scope. See the [Stage 2 guide](docs/STAGE2.md) for the API, resource settings and reproduction commands.

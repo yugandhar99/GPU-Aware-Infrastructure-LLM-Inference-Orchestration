@@ -1,0 +1,71 @@
+Offline: .venv/bin/python --version
+Python 3.14.4
+
+Offline: .venv/bin/python -m unittest discover -s tests -v
+test_best_fit_and_planning_is_read_only (test_stage1.StageOneTests.test_best_fit_and_planning_is_read_only) ... ok
+test_concurrent_requests_cannot_double_book (test_stage1.StageOneTests.test_concurrent_requests_cannot_double_book) ... ok
+test_health_and_example_inventory (test_stage1.StageOneTests.test_health_and_example_inventory) ... ok
+test_insufficient_memory_and_busy_gpu (test_stage1.StageOneTests.test_insufficient_memory_and_busy_gpu) ... ok
+test_invalid_input (test_stage1.StageOneTests.test_invalid_input) ... ok
+test_repeat_request_and_conflicting_identifier (test_stage1.StageOneTests.test_repeat_request_and_conflicting_identifier) ... ok
+test_requests_without_identifier_are_independent (test_stage1.StageOneTests.test_requests_without_identifier_are_independent) ... ok
+test_reserve_release_and_repeat_delete (test_stage1.StageOneTests.test_reserve_release_and_repeat_delete) ... ok
+test_tie_breaks_by_node_then_device_id (test_stage1.StageOneTests.test_tie_breaks_by_node_then_device_id) ... ok
+test_unsupported_gpu_count (test_stage1.StageOneTests.test_unsupported_gpu_count) ... ok
+test_cpu_plan_uses_simulated_device_only_as_audit_metadata (test_stage2.KubernetesPlanTests.test_cpu_plan_uses_simulated_device_only_as_audit_metadata) ... ok
+test_deterministic_plan_matches_stage1_and_holds_no_reservation (test_stage2.KubernetesPlanTests.test_deterministic_plan_matches_stage1_and_holds_no_reservation) ... ok
+test_invalid_inputs_rejected (test_stage2.KubernetesPlanTests.test_invalid_inputs_rejected) ... ok
+test_no_capacity_includes_stage1_rejections (test_stage2.KubernetesPlanTests.test_no_capacity_includes_stage1_rejections) ... ok
+test_plan_respects_active_stage1_reservation (test_stage2.KubernetesPlanTests.test_plan_respects_active_stage1_reservation) ... ok
+test_quota_and_limit_range_allow_one_demo_with_headroom_for_defaulted_probe (test_stage2.KubernetesPlanTests.test_quota_and_limit_range_allow_one_demo_with_headroom_for_defaulted_probe) ... ok
+test_renderer_rejects_missing_placement (test_stage2.KubernetesPlanTests.test_renderer_rejects_missing_placement) ... ok
+test_restricted_security_settings (test_stage2.KubernetesPlanTests.test_restricted_security_settings) ... ok
+test_team_namespaces_and_rbac_are_scoped (test_stage2.KubernetesPlanTests.test_team_namespaces_and_rbac_are_scoped) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.152s
+
+OK
+
+Offline: .venv/bin/python -m pip --no-cache-dir check
+No broken requirements found.
+
+Offline: kubectl kustomize deploy/stage2
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardware-gpu-example
+spec:
+  automountServiceAccountToken: false
+  containers:
+  - command:
+    - /bin/sh
+    - -ec
+    - echo GPU extended resource allocation example
+    image: busybox:1.37.0
+    name: gpu-allocation-example
+    resources:
+      limits:
+        cpu: 250m
+        memory: 32Mi
+        nvidia.com/gpu: 1
+      requests:
+        cpu: 50m
+        memory: 16Mi
+        nvidia.com/gpu: 1
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      readOnlyRootFilesystem: true
+  restartPolicy: Never
+  securityContext:
+    runAsGroup: 65534
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+
+Offline: parse rendered YAML and check integer GPU resources
+PASS: one v1 Pod with matching integer GPU request and limit of 1
