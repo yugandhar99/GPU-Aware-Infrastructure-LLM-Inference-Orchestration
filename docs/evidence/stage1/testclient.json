@@ -1,0 +1,358 @@
+{
+  "command": ".venv/bin/python -m docs.evidence.stage1.capture_api",
+  "client": "fastapi.testclient.TestClient",
+  "gpu_data": "simulated example capacities and workload requirements",
+  "result": "PASS",
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "request_json": null,
+      "status": 200,
+      "response_json": {
+        "source": "simulated",
+        "gpus": [
+          {
+            "node": "gpu-sim-01",
+            "gpu_id": "gpu-0",
+            "memory_gb": 16,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-02",
+            "gpu_id": "gpu-0",
+            "memory_gb": 24,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-03",
+            "gpu_id": "gpu-0",
+            "memory_gb": 48,
+            "status": "occupied",
+            "reservation_id": null
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/placements/plan",
+      "request_json": {
+        "model_name": "example-model",
+        "required_gpu_memory_gb": 12,
+        "gpu_count": 1,
+        "team": "inference",
+        "priority": 10,
+        "workload_id": null
+      },
+      "status": 200,
+      "response_json": {
+        "selected": {
+          "node": "gpu-sim-01",
+          "gpu_id": "gpu-0",
+          "memory_gb": 16
+        },
+        "rejections": [
+          {
+            "gpu": {
+              "node": "gpu-sim-03",
+              "gpu_id": "gpu-0",
+              "memory_gb": 48
+            },
+            "reason": "occupied"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/placements/plan",
+      "request_json": {
+        "model_name": "example-model",
+        "required_gpu_memory_gb": 24,
+        "gpu_count": 1,
+        "team": "inference",
+        "priority": 10,
+        "workload_id": null
+      },
+      "status": 200,
+      "response_json": {
+        "selected": {
+          "node": "gpu-sim-02",
+          "gpu_id": "gpu-0",
+          "memory_gb": 24
+        },
+        "rejections": [
+          {
+            "gpu": {
+              "node": "gpu-sim-01",
+              "gpu_id": "gpu-0",
+              "memory_gb": 16
+            },
+            "reason": "insufficient_memory"
+          },
+          {
+            "gpu": {
+              "node": "gpu-sim-03",
+              "gpu_id": "gpu-0",
+              "memory_gb": 48
+            },
+            "reason": "occupied"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/reservations",
+      "request_json": {
+        "model_name": "example-model",
+        "required_gpu_memory_gb": 12,
+        "gpu_count": 1,
+        "team": "inference",
+        "priority": 10,
+        "workload_id": "evidence-01"
+      },
+      "status": 201,
+      "response_json": {
+        "reservation_id": "09171aeb-b8a3-47b5-970e-652c019a8aa4",
+        "workload": {
+          "model_name": "example-model",
+          "required_gpu_memory_gb": 12,
+          "gpu_count": 1,
+          "team": "inference",
+          "priority": 10,
+          "workload_id": "evidence-01"
+        },
+        "gpu": {
+          "node": "gpu-sim-01",
+          "gpu_id": "gpu-0",
+          "memory_gb": 16
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/reservations",
+      "request_json": {
+        "model_name": "example-model",
+        "required_gpu_memory_gb": 12,
+        "gpu_count": 1,
+        "team": "inference",
+        "priority": 10,
+        "workload_id": "evidence-01"
+      },
+      "status": 200,
+      "response_json": {
+        "reservation_id": "09171aeb-b8a3-47b5-970e-652c019a8aa4",
+        "workload": {
+          "model_name": "example-model",
+          "required_gpu_memory_gb": 12,
+          "gpu_count": 1,
+          "team": "inference",
+          "priority": 10,
+          "workload_id": "evidence-01"
+        },
+        "gpu": {
+          "node": "gpu-sim-01",
+          "gpu_id": "gpu-0",
+          "memory_gb": 16
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reservations",
+      "request_json": null,
+      "status": 200,
+      "response_json": [
+        {
+          "reservation_id": "09171aeb-b8a3-47b5-970e-652c019a8aa4",
+          "workload": {
+            "model_name": "example-model",
+            "required_gpu_memory_gb": 12,
+            "gpu_count": 1,
+            "team": "inference",
+            "priority": 10,
+            "workload_id": "evidence-01"
+          },
+          "gpu": {
+            "node": "gpu-sim-01",
+            "gpu_id": "gpu-0",
+            "memory_gb": 16
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "request_json": null,
+      "status": 200,
+      "response_json": {
+        "source": "simulated",
+        "gpus": [
+          {
+            "node": "gpu-sim-01",
+            "gpu_id": "gpu-0",
+            "memory_gb": 16,
+            "status": "reserved",
+            "reservation_id": "09171aeb-b8a3-47b5-970e-652c019a8aa4"
+          },
+          {
+            "node": "gpu-sim-02",
+            "gpu_id": "gpu-0",
+            "memory_gb": 24,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-03",
+            "gpu_id": "gpu-0",
+            "memory_gb": 48,
+            "status": "occupied",
+            "reservation_id": null
+          }
+        ]
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/reservations/09171aeb-b8a3-47b5-970e-652c019a8aa4",
+      "request_json": null,
+      "status": 204,
+      "response_json": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "request_json": null,
+      "status": 200,
+      "response_json": {
+        "source": "simulated",
+        "gpus": [
+          {
+            "node": "gpu-sim-01",
+            "gpu_id": "gpu-0",
+            "memory_gb": 16,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-02",
+            "gpu_id": "gpu-0",
+            "memory_gb": 24,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-03",
+            "gpu_id": "gpu-0",
+            "memory_gb": 48,
+            "status": "occupied",
+            "reservation_id": null
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reservations",
+      "request_json": null,
+      "status": 200,
+      "response_json": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/placements/plan",
+      "request_json": {
+        "model_name": "example-model",
+        "required_gpu_memory_gb": 32,
+        "gpu_count": 1,
+        "team": "inference",
+        "priority": 10,
+        "workload_id": null
+      },
+      "status": 200,
+      "response_json": {
+        "selected": null,
+        "rejections": [
+          {
+            "gpu": {
+              "node": "gpu-sim-01",
+              "gpu_id": "gpu-0",
+              "memory_gb": 16
+            },
+            "reason": "insufficient_memory"
+          },
+          {
+            "gpu": {
+              "node": "gpu-sim-02",
+              "gpu_id": "gpu-0",
+              "memory_gb": 24
+            },
+            "reason": "insufficient_memory"
+          },
+          {
+            "gpu": {
+              "node": "gpu-sim-03",
+              "gpu_id": "gpu-0",
+              "memory_gb": 48
+            },
+            "reason": "occupied"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/reservations",
+      "request_json": {
+        "model_name": "example-model",
+        "required_gpu_memory_gb": 32,
+        "gpu_count": 1,
+        "team": "inference",
+        "priority": 10,
+        "workload_id": null
+      },
+      "status": 409,
+      "response_json": {
+        "detail": {
+          "code": "no_capacity",
+          "placement": {
+            "selected": null,
+            "rejections": [
+              {
+                "gpu": {
+                  "node": "gpu-sim-01",
+                  "gpu_id": "gpu-0",
+                  "memory_gb": 16
+                },
+                "reason": "insufficient_memory"
+              },
+              {
+                "gpu": {
+                  "node": "gpu-sim-02",
+                  "gpu_id": "gpu-0",
+                  "memory_gb": 24
+                },
+                "reason": "insufficient_memory"
+              },
+              {
+                "gpu": {
+                  "node": "gpu-sim-03",
+                  "gpu_id": "gpu-0",
+                  "memory_gb": 48
+                },
+                "reason": "occupied"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

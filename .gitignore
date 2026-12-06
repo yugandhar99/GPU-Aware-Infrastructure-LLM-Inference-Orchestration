@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+
+# Local configuration and credentials
+.env.*
+*.env
+.envrc
+.venv*/
+.aws/
+.ssh/
+.kube/
+*.pem
+*.key
+secrets/
+credentials.json
+
+# Logs and private runtime state
+*.log
+*.log.*
+logs/
+*.pid
+*.sock
+runtime/
+.run/

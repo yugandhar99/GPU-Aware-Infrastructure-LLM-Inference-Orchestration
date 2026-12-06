@@ -1,0 +1,10 @@
+Stage 1 host HTTP smoke test
+Mode: localhost, simulated GPU inventory
+
+GET /healthz
+{"status":"ok"}
+
+GET /api/v1/inventory
+{"source":"simulated","gpus":[{"node":"gpu-sim-01","gpu_id":"gpu-0","memory_gb":16,"status":"available","reservation_id":null},{"node":"gpu-sim-02","gpu_id":"gpu-0","memory_gb":24,"status":"available","reservation_id":null},{"node":"gpu-sim-03","gpu_id":"gpu-0","memory_gb":48,"status":"occupied","reservation_id":null}]}
+
+RESULT: PASS

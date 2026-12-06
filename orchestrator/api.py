@@ -1,0 +1,60 @@
+from typing import Literal
+from uuid import UUID
+
+from fastapi import FastAPI, HTTPException, Response, status
+
+from .models import Inventory, Placement, Reservation, Workload
+from .scheduler import NoCapacity, Scheduler, WorkloadConflict
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="Simulated GPU Scheduler", version="1.0.0")
+    scheduler = Scheduler()
+
+    @app.get("/healthz")
+    async def health() -> dict[str, Literal["ok"]]:
+        return {"status": "ok"}
+
+    @app.get("/api/v1/inventory")
+    async def inventory() -> Inventory:
+        return scheduler.inventory()
+
+    @app.post("/api/v1/placements/plan")
+    async def plan(workload: Workload) -> Placement:
+        return scheduler.plan(workload)
+
+    @app.post("/api/v1/reservations", status_code=status.HTTP_201_CREATED, responses={
+        200: {"model": Reservation, "description": "Existing reservation replayed"},
+        409: {"description": "No capacity or workload identifier conflict"},
+    })
+    async def reserve(workload: Workload, response: Response) -> Reservation:
+        try:
+            reservation, created = scheduler.reserve(workload)
+        except NoCapacity as error:
+            raise HTTPException(409, detail={
+                "code": "no_capacity",
+                "placement": error.placement.model_dump(mode="json"),
+            }) from error
+        except WorkloadConflict as error:
+            raise HTTPException(409, detail={
+                "code": "workload_conflict",
+                "message": "This team and workload_id already have a reservation with different requirements.",
+            }) from error
+        if not created:
+            response.status_code = status.HTTP_200_OK
+        return reservation
+
+    @app.get("/api/v1/reservations")
+    async def reservations() -> list[Reservation]:
+        return scheduler.reservations()
+
+    @app.delete("/api/v1/reservations/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
+    async def release(reservation_id: UUID) -> Response:
+        if not scheduler.release(reservation_id):
+            raise HTTPException(404, detail="Reservation not found.")
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    return app
+
+
+app = create_app()

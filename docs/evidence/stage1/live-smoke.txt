@@ -1,0 +1,14 @@
+$ .venv/bin/python -m uvicorn orchestrator.api:app --host 127.0.0.1 --port 8000
+INFO:     Started server process [PID redacted]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+ERROR:    could not bind on any address out of [('127.0.0.1', 8000)]
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+Uvicorn exit code: 3
+Independent loopback bind probe: errno 1 (Operation not permitted).
+NOT VERIFIED: Uvicorn could not bind to localhost. No HTTP request was sent.
+
+Host terminal commands from the project root:
+.venv/bin/python -m uvicorn orchestrator.api:app --host 127.0.0.1 --port 8000
+curl --noproxy "*" -fsS http://127.0.0.1:8000/healthz

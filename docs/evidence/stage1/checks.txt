@@ -1,0 +1,24 @@
+$ .venv/bin/python --version
+Python 3.14.4
+
+$ .venv/bin/python -m unittest discover -s tests -v
+test_best_fit_and_planning_is_read_only (test_stage1.StageOneTests.test_best_fit_and_planning_is_read_only) ... ok
+test_concurrent_requests_cannot_double_book (test_stage1.StageOneTests.test_concurrent_requests_cannot_double_book) ... ok
+test_health_and_example_inventory (test_stage1.StageOneTests.test_health_and_example_inventory) ... ok
+test_insufficient_memory_and_busy_gpu (test_stage1.StageOneTests.test_insufficient_memory_and_busy_gpu) ... ok
+test_invalid_input (test_stage1.StageOneTests.test_invalid_input) ... ok
+test_repeat_request_and_conflicting_identifier (test_stage1.StageOneTests.test_repeat_request_and_conflicting_identifier) ... ok
+test_requests_without_identifier_are_independent (test_stage1.StageOneTests.test_requests_without_identifier_are_independent) ... ok
+test_reserve_release_and_repeat_delete (test_stage1.StageOneTests.test_reserve_release_and_repeat_delete) ... ok
+test_tie_breaks_by_node_then_device_id (test_stage1.StageOneTests.test_tie_breaks_by_node_then_device_id) ... ok
+test_unsupported_gpu_count (test_stage1.StageOneTests.test_unsupported_gpu_count) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.087s
+
+OK
+Exit code: 0
+
+$ .venv/bin/python -m pip --no-cache-dir check
+No broken requirements found.
+Exit code: 0
