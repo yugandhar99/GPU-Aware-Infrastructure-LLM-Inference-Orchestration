@@ -1,0 +1,382 @@
+{
+  "uid": "gpu-llm-stage4",
+  "title": "GPU & LLM Inference Observability",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Accepted jobs and inference HTTP requests",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "stage4-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(orchestrator_inference_submitted_total[30s])",
+          "legendFormat": "Accepted jobs",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(orchestrator_http_requests_total{route=\"/api/v1/inference/jobs\"}[30s]))",
+          "legendFormat": "Collection API",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "P95 local orchestration latency",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "stage4-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(orchestrator_inference_end_to_end_seconds_bucket{outcome=\"succeeded\"}[30s])))",
+          "legendFormat": "Admission to completion",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(orchestrator_inference_processing_seconds_bucket{outcome=\"succeeded\"}[30s])))",
+          "legendFormat": "Dispatch to completion",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Queued and running jobs",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "stage4-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "orchestrator_inference_pending",
+          "legendFormat": "Queued",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "orchestrator_inference_running",
+          "legendFormat": "Running",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Job outcomes and rejections",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "stage4-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(orchestrator_inference_completed_total[30s])",
+          "legendFormat": "{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "rate(orchestrator_inference_rejected_total[30s])",
+          "legendFormat": "{{reason}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "rate(orchestrator_inference_retries_total[30s])",
+          "legendFormat": "Retries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "SIMULATED GPU capacity and reservations",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "stage4-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "orchestrator_gpu_simulation_schedulable_slots",
+          "legendFormat": "Schedulable slots",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "orchestrator_gpu_simulation_slots{state=\"available\"}",
+          "legendFormat": "Free slots",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "orchestrator_gpu_simulation_slots{state=\"reserved\"}",
+          "legendFormat": "Reserved slots",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "D",
+          "expr": "orchestrator_gpu_simulation_inference_reservations",
+          "legendFormat": "Inference reservations",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Hypothetical worker recommendation",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "stage4-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "orchestrator_gpu_simulation_recommended_workers",
+          "legendFormat": "Recommended workers",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "stage4-prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ]
+}

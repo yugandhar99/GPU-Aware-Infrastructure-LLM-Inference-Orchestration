@@ -1,0 +1,90 @@
+rule_files: [alerts.yml]
+evaluation_interval: 2s
+tests:
+  - interval: 2s
+    input_series:
+      - series: 'up{job="stage4-api",instance="api:8000"}'
+        values: '1 0+0x8'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: Stage4ServiceUnavailable
+        exp_alerts: []
+      - eval_time: 2s
+        alertname: Stage4ServiceUnavailable
+        exp_alerts: []
+      - eval_time: 16s
+        alertname: Stage4ServiceUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: stage4-api
+              instance: api:8000
+            exp_annotations:
+              description: Stage 4 Prometheus cannot scrape the local API.
+              runbook: docs/STAGE4.md#service-unavailable
+  - interval: 2s
+    input_series:
+      - series: 'orchestrator_inference_pending{job="stage4-api",instance="api:8000"}'
+        values: '0 4+0x8'
+      - series: 'orchestrator_inference_pending_limit{job="stage4-api",instance="api:8000"}'
+        values: '8+0x9'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: Stage4BacklogPressure
+        exp_alerts: []
+      - eval_time: 2s
+        alertname: Stage4BacklogPressure
+        exp_alerts: []
+      - eval_time: 16s
+        alertname: Stage4BacklogPressure
+        exp_alerts:
+          - exp_labels:
+              job: stage4-api
+              instance: api:8000
+            exp_annotations:
+              description: At least half of the pending inference queue is occupied.
+              runbook: docs/STAGE4.md#backlog-pressure
+  - interval: 2s
+    input_series:
+      - series: 'orchestrator_inference_completed_total{outcome="timed_out",job="stage4-api",instance="api:8000"}'
+        values: '0 0 0 0+1x6'
+      - series: 'orchestrator_inference_completed_total{outcome="succeeded",job="stage4-api",instance="api:8000"}'
+        values: '0+0x9'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: Stage4ElevatedFailures
+        exp_alerts: []
+      - eval_time: 4s
+        alertname: Stage4ElevatedFailures
+        exp_alerts: []
+      - eval_time: 16s
+        alertname: Stage4ElevatedFailures
+        exp_alerts:
+          - exp_labels:
+              job: stage4-api
+              instance: api:8000
+            exp_annotations:
+              description: Failed or timed-out jobs account for at least one quarter of completions, with an estimated two or more errors in one minute.
+              runbook: docs/STAGE4.md#elevated-failures
+  - interval: 2s
+    input_series:
+      - series: 'orchestrator_gpu_simulation_slots{state="available",job="stage4-api",instance="api:8000"}'
+        values: '2 0+0x8'
+      - series: 'orchestrator_gpu_simulation_schedulable_slots{job="stage4-api",instance="api:8000"}'
+        values: '2+0x9'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: Stage4SimulatedCapacitySaturated
+        exp_alerts: []
+      - eval_time: 2s
+        alertname: Stage4SimulatedCapacitySaturated
+        exp_alerts: []
+      - eval_time: 16s
+        alertname: Stage4SimulatedCapacitySaturated
+        exp_alerts:
+          - exp_labels:
+              job: stage4-api
+              instance: api:8000
+              state: available
+            exp_annotations:
+              description: All schedulable SIMULATED GPU slots are reserved.
+              runbook: docs/STAGE4.md#simulated-capacity-saturation

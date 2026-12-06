@@ -1,0 +1,5 @@
+SERVICE      STATE     PORTS
+api          running   127.0.0.1:18184->8000/tcp
+grafana      running   127.0.0.1:13184->3000/tcp
+prometheus   running   127.0.0.1:19194->9090/tcp
+After scoped stop: no Stage 4 containers remain; named volumes retained.

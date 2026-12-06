@@ -1,0 +1,2 @@
+API stopped and Stage4ServiceUnavailable fired.
+API restarted, scrape up=1, and Stage4ServiceUnavailable cleared.

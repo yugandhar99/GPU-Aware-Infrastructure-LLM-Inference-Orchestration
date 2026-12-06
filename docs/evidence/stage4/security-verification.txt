@@ -1,0 +1,101 @@
+Python tests and dependency check
+site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_best_fit_and_planning_is_read_only (test_stage1.StageOneTests.test_best_fit_and_planning_is_read_only) ... ok
+test_concurrent_requests_cannot_double_book (test_stage1.StageOneTests.test_concurrent_requests_cannot_double_book) ... ok
+test_health_and_example_inventory (test_stage1.StageOneTests.test_health_and_example_inventory) ... ok
+test_insufficient_memory_and_busy_gpu (test_stage1.StageOneTests.test_insufficient_memory_and_busy_gpu) ... ok
+test_invalid_input (test_stage1.StageOneTests.test_invalid_input) ... ok
+test_repeat_request_and_conflicting_identifier (test_stage1.StageOneTests.test_repeat_request_and_conflicting_identifier) ... ok
+test_requests_without_identifier_are_independent (test_stage1.StageOneTests.test_requests_without_identifier_are_independent) ... ok
+test_reserve_release_and_repeat_delete (test_stage1.StageOneTests.test_reserve_release_and_repeat_delete) ... ok
+test_tie_breaks_by_node_then_device_id (test_stage1.StageOneTests.test_tie_breaks_by_node_then_device_id) ... ok
+test_unsupported_gpu_count (test_stage1.StageOneTests.test_unsupported_gpu_count) ... ok
+test_cpu_plan_uses_simulated_device_only_as_audit_metadata (test_stage2.KubernetesPlanTests.test_cpu_plan_uses_simulated_device_only_as_audit_metadata) ... ok
+test_deterministic_plan_matches_stage1_and_holds_no_reservation (test_stage2.KubernetesPlanTests.test_deterministic_plan_matches_stage1_and_holds_no_reservation) ... ok
+test_invalid_inputs_rejected (test_stage2.KubernetesPlanTests.test_invalid_inputs_rejected) ... ok
+test_no_capacity_includes_stage1_rejections (test_stage2.KubernetesPlanTests.test_no_capacity_includes_stage1_rejections) ... ok
+test_plan_respects_active_stage1_reservation (test_stage2.KubernetesPlanTests.test_plan_respects_active_stage1_reservation) ... ok
+test_quota_and_limit_range_allow_one_demo_with_headroom_for_defaulted_probe (test_stage2.KubernetesPlanTests.test_quota_and_limit_range_allow_one_demo_with_headroom_for_defaulted_probe) ... ok
+test_renderer_rejects_missing_placement (test_stage2.KubernetesPlanTests.test_renderer_rejects_missing_placement) ... ok
+test_restricted_security_settings (test_stage2.KubernetesPlanTests.test_restricted_security_settings) ... ok
+test_team_namespaces_and_rbac_are_scoped (test_stage2.KubernetesPlanTests.test_team_namespaces_and_rbac_are_scoped) ... ok
+test_concurrent_idempotency_and_team_scoped_keys (test_stage3.StageThreeTests.test_concurrent_idempotency_and_team_scoped_keys) ... ok
+test_failure_timeout_and_retry_recovery (test_stage3.StageThreeTests.test_failure_timeout_and_retry_recovery) ... ok
+test_gpu_contention_and_managed_reservation_protection (test_stage3.StageThreeTests.test_gpu_contention_and_managed_reservation_protection) ... ok
+test_job_store_limit_retains_replay (test_stage3.StageThreeTests.test_job_store_limit_retains_replay) ... ok
+test_manual_release_wakes_queue_and_queued_job_expires (test_stage3.StageThreeTests.test_manual_release_wakes_queue_and_queued_job_expires) ... ok
+test_mock_is_deterministic_and_output_is_synthetic (test_stage3.StageThreeTests.test_mock_is_deterministic_and_output_is_synthetic) ... ok
+test_shutdown_cancels_jobs_and_releases_capacity (test_stage3.StageThreeTests.test_shutdown_cancels_jobs_and_releases_capacity) ... ok
+test_team_scope_and_pagination (test_stage3.StageThreeTests.test_team_scope_and_pagination) ... ok
+test_two_distinct_devices_run_concurrently (test_stage3.StageThreeTests.test_two_distinct_devices_run_concurrently) ... ok
+test_validation_and_impossible_capacity (test_stage3.StageThreeTests.test_validation_and_impossible_capacity) ... ok
+test_worker_and_queue_limits_with_cancellation (test_stage3.StageThreeTests.test_worker_and_queue_limits_with_cancellation) ... ok
+test_controller_cooldown_and_simulation_ceiling (test_stage4.ObservabilityTests.test_controller_cooldown_and_simulation_ceiling) ... ok
+test_failure_and_job_store_rejection (test_stage4.ObservabilityTests.test_failure_and_job_store_rejection) ... ok
+test_queued_cancellation_overload_and_shutdown (test_stage4.ObservabilityTests.test_queued_cancellation_overload_and_shutdown) ... ok
+test_replay_retry_and_label_cardinality (test_stage4.ObservabilityTests.test_replay_retry_and_label_cardinality) ... ok
+test_timeout_histograms_distinguish_queue_and_processing (test_stage4.ObservabilityTests.test_timeout_histograms_distinguish_queue_and_processing) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 2.933s
+
+OK
+No broken requirements found.
+
+Built API runtime checks
+OpenSSL 3.5.10 1 Dec 2026
+pip and ensurepip absent in runtime
+
+Compose and offline Prometheus rules
+Compose configuration valid.
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 4 rules found
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 4 rules found
+
+Processing test file: /stage4/alerts.test.yml
+  SUCCESS
+
+Running services before the outage drill
+SERVICE      STATE     PORTS
+api          running   127.0.0.1:18184->8000/tcp
+grafana      running   127.0.0.1:13184->3000/tcp
+prometheus   running   127.0.0.1:19194->9090/tcp
+
+Live bounded traffic and query results
+Backlog alert firing; accepted=9, queue_full=5, recommendation=2
+Simulated capacity alert firing with both schedulable slots reserved
+Elevated failure alert firing after four deadlines; follow-up succeeded; recommendation=1
+up{job="stage4-api"} [{"metric": {"__name__": "up", "instance": "api:8000", "job": "stage4-api"}, "value": [1796531528.661, "1"]}]
+orchestrator_inference_submitted_total [{"metric": {"__name__": "orchestrator_inference_submitted_total", "instance": "api:8000", "job": "stage4-api"}, "value": [1796531528.662, "14"]}]
+orchestrator_inference_completed_total [{"metric": {"__name__": "orchestrator_inference_completed_total", "instance": "api:8000", "job": "stage4-api", "outcome": "succeeded"}, "value": [1796531528.663, "10"]}, {"metric": {"__name__": "orchestrator_inference_completed_total", "instance": "api:8000", "job": "stage4-api", "outcome": "failed"}, "value": [1796531528.663, "0"]}, {"metric": {"__name__": "orchestrator_inference_completed_total", "instance": "api:8000", "job": "stage4-api", "outcome": "timed_out"}, "value": [1796531528.663, "4"]}, {"metric": {"__name__": "orchestrator_inference_completed_total", "instance": "api:8000", "job": "stage4-api", "outcome": "cancelled"}, "value": [1796531528.663, "0"]}]
+orchestrator_inference_rejected_total [{"metric": {"__name__": "orchestrator_inference_rejected_total", "instance": "api:8000", "job": "stage4-api", "reason": "no_eligible_gpu"}, "value": [1796531528.664, "1"]}, {"metric": {"__name__": "orchestrator_inference_rejected_total", "instance": "api:8000", "job": "stage4-api", "reason": "queue_full"}, "value": [1796531528.664, "5"]}, {"metric": {"__name__": "orchestrator_inference_rejected_total", "instance": "api:8000", "job": "stage4-api", "reason": "job_store_full"}, "value": [1796531528.664, "0"]}, {"metric": {"__name__": "orchestrator_inference_rejected_total", "instance": "api:8000", "job": "stage4-api", "reason": "inference_unavailable"}, "value": [1796531528.664, "0"]}]
+orchestrator_inference_pending [{"metric": {"__name__": "orchestrator_inference_pending", "instance": "api:8000", "job": "stage4-api"}, "value": [1796531528.664, "0"]}]
+orchestrator_inference_running [{"metric": {"__name__": "orchestrator_inference_running", "instance": "api:8000", "job": "stage4-api"}, "value": [1796531528.665, "0"]}]
+orchestrator_gpu_simulation_slots [{"metric": {"__name__": "orchestrator_gpu_simulation_slots", "instance": "api:8000", "job": "stage4-api", "state": "available"}, "value": [1796531528.666, "2"]}, {"metric": {"__name__": "orchestrator_gpu_simulation_slots", "instance": "api:8000", "job": "stage4-api", "state": "reserved"}, "value": [1796531528.666, "0"]}, {"metric": {"__name__": "orchestrator_gpu_simulation_slots", "instance": "api:8000", "job": "stage4-api", "state": "occupied"}, "value": [1796531528.666, "1"]}]
+orchestrator_gpu_simulation_inference_reservations [{"metric": {"__name__": "orchestrator_gpu_simulation_inference_reservations", "instance": "api:8000", "job": "stage4-api"}, "value": [1796531528.667, "0"]}]
+histogram_quantile(0.95, sum by(le) (rate(orchestrator_inference_end_to_end_seconds_bucket{outcome="succeeded"}[1m]))) [{"metric": {}, "value": [1796531528.668, "18.333333333333332"]}]
+
+Live Grafana response and browser rendering checks
+Accepted jobs and inference HTTP requests | A=25 samples, B=17 samples
+P95 local orchestration latency | A=17 samples, B=17 samples
+Queued and running jobs | A=26 samples, B=26 samples
+Job outcomes and rejections | A=100 samples, B=100 samples, C=25 samples
+SIMULATED GPU capacity and reservations | A=26 samples, B=26 samples, C=26 samples, D=26 samples
+Hypothetical worker recommendation | A=26 samples
+
+Live API outage and recovery
+Stage4ServiceUnavailable fired after stopping only the Stage 4 API.
+Scrape recovered and Stage4ServiceUnavailable cleared.
+
+Final Compose status
+Stage 4 Compose project stopped. Its named volumes remain.
+
+Screenshot preserved
+35d22afadd3115b83aeb679a77242d874e85f368293831c52147459e9576f554  docs/images/stage4-grafana.png

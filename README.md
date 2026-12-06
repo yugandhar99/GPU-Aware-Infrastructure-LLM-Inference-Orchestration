@@ -70,3 +70,29 @@ Stage 3 adds versioned job submission, status, listing and queued cancellation. 
 | [Failure and recovery checks](docs/evidence/stage3/failure.txt) | Verified transient retries, permanent failure, queue and execution deadlines, shutdown and simulated capacity recovery. |
 
 Verification used in-process HTTP. The service uses a single in-memory process with a fixed-size job store and caller-supplied `X-Team` scoping. It performs synthetic inference on simulated devices. See the [Stage 3 guide](docs/STAGE3.md) for endpoints, limits and reproduction commands.
+
+## Stage 4 · Inference observability and capacity planning
+
+The dedicated local Compose project runs FastAPI, Prometheus and Grafana. Prometheus scrapes the FastAPI `/metrics` endpoint every two seconds and evaluates four alert rules. Grafana provisions six panels covering job and HTTP throughput, P95 local latency, queue and worker activity, outcomes and rejections, simulated GPU slots, and worker recommendations.
+
+```bash
+deploy/stage4/demo.sh start
+deploy/stage4/demo.sh traffic
+deploy/stage4/demo.sh stop
+```
+
+The stack publishes only on loopback. Grafana uses a generated private login. See the Stage 4 guide for ports, credentials, metric definitions and alert runbooks. [Stage 4 guide](docs/STAGE4.md)
+
+FastAPI measures real local job transitions and elapsed orchestration time around a synthetic mock backend. GPU inventory, fixture memory and reservations are simulated. The planner recommends one or two workers for this fixture using queue pressure and a cooldown. The demo runs one fixed mock worker and collects no physical GPU or VRAM telemetry.
+
+| Verification | Result |
+| --- | --- |
+| [Python suite](docs/evidence/stage4/python-tests.txt) and [pip check](docs/evidence/stage4/pip-check.txt) | 35 passing tests and no broken dependencies |
+| [Compose configuration and offline rule tests](docs/evidence/stage4/promtool.txt) | Compose and Prometheus configuration validated. All four alert rules passed firing and non-firing checks. |
+| [Live traffic and Prometheus queries](docs/evidence/stage4/drill.txt) | Nine burst jobs accepted and five rejected as the queue filled. Four short-deadline jobs timed out and the recovery job succeeded. Backlog, timeout-rate and simulated saturation alerts fired. |
+| [Live scrape outage and recovery](docs/evidence/stage4/availability.txt) | Stopping the dedicated API fired the service-unavailable alert. Restart restored the scrape and cleared the alert. |
+| [Image security review](docs/STAGE4-SECURITY.md) | High findings before → after were API 12 → 0, Grafana 28 → 16, and Prometheus 2 → 2. Critical findings remained at zero. Remaining findings are documented for localhost-only use. |
+| [Post-remediation verification](docs/evidence/stage4/security-verification.txt) | 35 Python tests, dependency and Compose checks, offline alert rule tests, and a live replay on the scanned images. |
+| [Live Grafana browser check](docs/evidence/stage4/grafana.txt) | All six provisioned panels returned and rendered samples from the bounded drill. |
+
+![Live Grafana dashboard showing the Stage 4 queue burst, orchestration latency, simulated capacity and worker recommendations](docs/images/stage4-grafana.png)

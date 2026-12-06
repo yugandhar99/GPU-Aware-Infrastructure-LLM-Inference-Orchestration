@@ -2,7 +2,9 @@ from contextlib import asynccontextmanager
 from typing import Literal
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
+
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from .inference.api import inference_router
 from .inference.backend import Backend, MockBackend
@@ -33,6 +35,24 @@ def create_app(
 
     app = FastAPI(title="Simulated GPU Scheduler", version="1.0.0", lifespan=lifespan)
     app.include_router(inference_router(inference))
+
+    @app.middleware("http")
+    async def count_requests(request: Request, call_next):
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+            return response
+        finally:
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            if route != "/metrics":
+                inference.metrics.http.labels(route, f"{status_code // 100}xx").inc()
+
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics() -> Response:
+        inference.refresh_metrics()
+        return Response(generate_latest(inference.metrics.registry),
+                        media_type=CONTENT_TYPE_LATEST)
 
     @app.get("/healthz")
     async def health() -> dict[str, Literal["ok"]]:

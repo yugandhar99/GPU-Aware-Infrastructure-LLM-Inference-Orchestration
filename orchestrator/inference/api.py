@@ -46,7 +46,7 @@ def inference_router(service: InferenceService) -> APIRouter:
         if payload.team != team:
             raise JobRejected(403, "team_mismatch")
         if service.dispatcher is None or service.dispatcher.done():
-            raise JobRejected(503, "inference_unavailable")
+            raise service.reject(503, "inference_unavailable")
         job, created = service.submit(payload)
         if not created:
             response.status_code = 200

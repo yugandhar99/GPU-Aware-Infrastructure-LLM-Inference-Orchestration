@@ -1,0 +1,13 @@
+Trivy 0.77.0 | vulnerability DB schema 2
+DB updated: 2026-12-06 01:12:45.359165251 UTC
+DB downloaded: 2026-12-06 04:28:13.897068619 UTC
+Same DB and scanner settings for all scans. Vulnerability scanning only, all severities.
+Trivy Metadata.ImageID matched Docker image inspection for every scan.
+For all three final images it also matched Docker inspection of the running Compose container.
+
+before api gpu-llm-orchestrator:stage4-local sha256:2ab9622dd9262201303baf1b55e7c96a50f65971c47f016486512767724c9c1a CRITICAL=0 HIGH=12 MEDIUM=13 LOW=11 UNKNOWN=0
+before grafana grafana/grafana:13.3.1 sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf CRITICAL=0 HIGH=28 MEDIUM=62 LOW=11 UNKNOWN=6
+before prometheus prom/prometheus:v3.16.0-distroless sha256:e8b8fb0e336fe0affce6f9ea347b11d24975465fd3ba8119420186679c3efd5f CRITICAL=0 HIGH=2 MEDIUM=4 LOW=0 UNKNOWN=2
+after api gpu-llm-orchestrator:stage4-local sha256:9ffa4153a13b785ad0edea0dfd088093d282453573be146654d23f6d71feff23 CRITICAL=0 HIGH=0 MEDIUM=0 LOW=0 UNKNOWN=0
+after grafana gpu-llm-orchestrator-grafana:stage4-local sha256:dda11b0d2a0fe6cd0ea10fa68337c490a883044067e4d1538ed42dc9cd20eb08 CRITICAL=0 HIGH=16 MEDIUM=42 LOW=1 UNKNOWN=4
+after prometheus prom/prometheus:v3.16.0-distroless@sha256:e8b8fb0e336fe0affce6f9ea347b11d24975465fd3ba8119420186679c3efd5f sha256:e8b8fb0e336fe0affce6f9ea347b11d24975465fd3ba8119420186679c3efd5f CRITICAL=0 HIGH=2 MEDIUM=4 LOW=0 UNKNOWN=2

@@ -1,0 +1,51 @@
+name: gpu-llm-orchestrator-stage4
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/stage4/Dockerfile
+    image: gpu-llm-orchestrator:stage4-local
+    ports: ["127.0.0.1:18184:8000"]
+    mem_limit: 192m
+    cpus: 0.5
+    pids_limit: 64
+  prometheus:
+    image: prom/prometheus:v3.16.0-distroless@sha256:e8b8fb0e336fe0affce6f9ea347b11d24975465fd3ba8119420186679c3efd5f
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=1d
+      - --storage.tsdb.retention.size=128MB
+    ports: ["127.0.0.1:19194:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 64
+  grafana:
+    build:
+      context: ./grafana
+      dockerfile: ../Dockerfile.grafana
+    image: gpu-llm-orchestrator-grafana:stage4-local
+    env_file: ./secrets/grafana.env
+    environment:
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    ports: ["127.0.0.1:13184:3000"]
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboard.json:/var/lib/stage4/dashboards/dashboard.json:ro
+      - grafana-13-3-1-data:/var/lib/grafana
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+volumes:
+  prometheus-data:
+  grafana-13-3-1-data:

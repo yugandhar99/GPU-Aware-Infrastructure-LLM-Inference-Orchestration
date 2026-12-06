@@ -6,6 +6,7 @@ from hashlib import sha256
 from itertools import islice
 from uuid import UUID, uuid4
 
+from ..observability import CapacityPlanner, Metrics
 from ..models import Reservation, Workload
 from ..scheduler import NoCapacity, Scheduler
 from .backend import Backend, TransientInferenceError
@@ -26,6 +27,8 @@ class Job:
     status: JobStatus
     deadline: float
     request: InferenceRequest | None
+    submitted_at: float
+    started_at: float | None = None
 
     def update(self, **changes) -> None:
         self.status = self.status.model_copy(update=changes)
@@ -42,6 +45,10 @@ class InferenceService:
 
     def __init__(self, scheduler: Scheduler, backend: Backend, limits: InferenceLimits):
         self.scheduler = scheduler
+        self.metrics = Metrics(limits.max_pending)
+        slots = sum(gpu.status == "available" for gpu in scheduler.inventory().gpus)
+        self.planner = CapacityPlanner(slots)
+        self.metrics.recommended.set(self.planner.recommended)
         self.backend = backend
         self.limits = limits
         self.jobs: dict[UUID, Job] = {}
@@ -50,6 +57,16 @@ class InferenceService:
         self.active: dict[UUID, asyncio.Task] = {}
         self.changed = asyncio.Event()
         self.dispatcher: asyncio.Task | None = None
+
+    def refresh_metrics(self) -> None:
+        self.metrics.pending.set(len(self.pending))
+        self.metrics.running.set(len(self.active))
+        self.metrics.active.set(len(self.active))
+        self.metrics.inventory(self.scheduler)
+
+    def reject(self, status: int, reason: str) -> JobRejected:
+        self.metrics.rejected.labels(reason).inc()
+        return JobRejected(status, reason)
 
     async def start(self) -> None:
         self.changed = asyncio.Event()
@@ -79,17 +96,19 @@ class InferenceService:
                 return self.get(request.team, job_id), False
 
         if not self.scheduler.can_ever_fit(request.required_gpu_memory_gb):
-            raise JobRejected(409, "no_eligible_gpu")
+            raise self.reject(409, "no_eligible_gpu")
         if len(self.pending) >= self.limits.max_pending:
-            raise JobRejected(503, "queue_full")
+            raise self.reject(503, "queue_full")
         if len(self.jobs) >= self.limits.max_jobs:
-            raise JobRejected(503, "job_store_full")
+            raise self.reject(503, "job_store_full")
 
         status = JobStatus(
             job_id=uuid4(), state="queued", team=request.team, model_name=request.model_name,
             required_gpu_memory_gb=request.required_gpu_memory_gb, timeout_ms=request.timeout_ms,
         )
-        job = Job(status, asyncio.get_running_loop().time() + request.timeout_ms / 1000, request)
+        now = asyncio.get_running_loop().time()
+        job = Job(status, now + request.timeout_ms / 1000, request, now)
+        self.metrics.submitted.inc()
         self.jobs[status.job_id] = job
         self.pending.append(status.job_id)
         if key is not None:
@@ -120,10 +139,15 @@ class InferenceService:
         self.changed.set()
         return job.status
 
-    @staticmethod
-    def finish(job: Job, **changes) -> None:
+    def finish(self, job: Job, **changes) -> None:
         job.request = None
         job.update(**changes)
+        outcome = job.status.state
+        now = asyncio.get_running_loop().time()
+        self.metrics.completed.labels(outcome).inc()
+        self.metrics.end_to_end.labels(outcome).observe(now - job.submitted_at)
+        if job.started_at is not None:
+            self.metrics.processing.labels(outcome).observe(now - job.started_at)
 
     async def dispatch(self) -> None:
         loop = asyncio.get_running_loop()
@@ -157,6 +181,7 @@ class InferenceService:
                 except NoCapacity:
                     break
                 self.pending.popleft()
+                job.started_at = loop.time()
                 job.update(state="running", simulated_gpu=reservation.gpu)
                 task = asyncio.create_task(self.run(job))
                 self.active[job_id] = task
@@ -164,7 +189,11 @@ class InferenceService:
                     lambda task, job=job, reservation=reservation: self.complete(job, reservation, task)
                 )
 
-            deadline = min((self.jobs[job_id].deadline for job_id in self.pending), default=None)
+            now = loop.time()
+            recommended = self.planner.sample(now, len(self.pending), len(self.active))
+            self.metrics.recommended.set(recommended)
+            deadline = min((self.jobs[job_id].deadline for job_id in self.pending), default=now + 1)
+            deadline = min(deadline, now + 1)
             try:
                 async with asyncio.timeout_at(deadline):
                     await self.changed.wait()
@@ -180,6 +209,8 @@ class InferenceService:
                 for attempt in range(1, self.limits.transient_retries + 2):
                     if asyncio.get_running_loop().time() >= job.deadline:
                         return {"state": "timed_out", "error": "deadline_exceeded"}
+                    if attempt > 1:
+                        self.metrics.retries.inc()
                     job.update(attempts=attempt)
                     try:
                         result = await self.backend.infer(request, attempt)
