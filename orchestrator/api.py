@@ -1,16 +1,38 @@
+from contextlib import asynccontextmanager
 from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Response, status
 
+from .inference.api import inference_router
+from .inference.backend import Backend, MockBackend
+from .inference.models import InferenceLimits
+from .inference.service import InferenceService
 from .kubernetes import KubernetesWorkload, WorkloadPlan, render_plan
 from .models import Inventory, Placement, Reservation, Workload
 from .scheduler import NoCapacity, Scheduler, WorkloadConflict
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="Simulated GPU Scheduler", version="1.0.0")
+def create_app(
+    *, inference_backend: Backend | None = None, inference_limits: InferenceLimits | None = None,
+) -> FastAPI:
     scheduler = Scheduler()
+    inference = InferenceService(
+        scheduler,
+        inference_backend if inference_backend is not None else MockBackend(),
+        inference_limits if inference_limits is not None else InferenceLimits(),
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        await inference.start()
+        try:
+            yield
+        finally:
+            await inference.stop()
+
+    app = FastAPI(title="Simulated GPU Scheduler", version="1.0.0", lifespan=lifespan)
+    app.include_router(inference_router(inference))
 
     @app.get("/healthz")
     async def health() -> dict[str, Literal["ok"]]:
@@ -65,6 +87,7 @@ def create_app() -> FastAPI:
     async def release(reservation_id: UUID) -> Response:
         if not scheduler.release(reservation_id):
             raise HTTPException(404, detail="Reservation not found.")
+        inference.changed.set()
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return app

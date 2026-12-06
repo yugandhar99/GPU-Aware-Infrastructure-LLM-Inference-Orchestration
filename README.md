@@ -57,3 +57,16 @@ All GPU values are simulation fixtures. Stage 1 supports one whole simulated GPU
 | [Live Kubernetes checks](docs/evidence/stage2/live.txt) | Both CPU demo Pods ran with 250m CPU and 32 MiB memory cgroup limits. Own-namespace Pod reads worked. Cross-team reads, privileged actions and invalid Pod admissions were denied. |
 
 GPU selection remains simulated. Physical GPU execution, VRAM enforcement, MIG, fractional GPUs and network isolation are outside the verified scope. See the [Stage 2 guide](docs/STAGE2.md) for the API, resource settings and reproduction commands.
+
+## Stage 3 LLM inference jobs
+
+Stage 3 adds versioned job submission, status, listing and queued cancellation. Jobs run a deterministic mock backend on the existing simulated scheduler. The dispatcher bounds pending and running jobs, shares one deadline across queueing and execution, and releases simulated reservations after success, failure, timeout or shutdown.
+
+| Evidence | Result |
+| --- | --- |
+| [Full suite and dependencies](docs/evidence/stage3/checks.txt) | 30 passed, 0 failed, including all 19 Stage 1 and 2 tests. No broken requirements. |
+| [FastAPI TestClient exchanges](docs/evidence/stage3/testclient.json) | Verified submission, replay, validation, team scoping, completion, cancellation and inventory recovery. |
+| [Concurrency checks](docs/evidence/stage3/concurrency.txt) | Verified concurrent replay, exclusive simulated GPU leases, simultaneous execution on distinct devices and bounded admission. |
+| [Failure and recovery checks](docs/evidence/stage3/failure.txt) | Verified transient retries, permanent failure, queue and execution deadlines, shutdown and simulated capacity recovery. |
+
+Verification used in-process HTTP. The service uses a single in-memory process with a fixed-size job store and caller-supplied `X-Team` scoping. It performs synthetic inference on simulated devices. See the [Stage 3 guide](docs/STAGE3.md) for endpoints, limits and reproduction commands.

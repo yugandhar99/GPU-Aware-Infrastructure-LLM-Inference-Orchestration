@@ -1,0 +1,426 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+        "source": "simulated",
+        "gpus": [
+          {
+            "node": "gpu-sim-01",
+            "gpu_id": "gpu-0",
+            "memory_gb": 16,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-02",
+            "gpu_id": "gpu-0",
+            "memory_gb": 24,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-03",
+            "gpu_id": "gpu-0",
+            "memory_gb": 48,
+            "status": "occupied",
+            "reservation_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-a",
+      "json": {
+        "model_name": "demo-model",
+        "prompt": "Synthetic evidence prompt",
+        "team": "team-a",
+        "required_gpu_memory_gb": 24,
+        "idempotency_key": "stage3-demo"
+      }
+    },
+    "response": {
+      "status": 202,
+      "headers": {
+        "location": "/api/v1/inference/jobs/baf089f3-0774-4014-a8c6-103fde6c6ec4",
+        "x-correlation-id": "baf089f3-0774-4014-a8c6-103fde6c6ec4"
+      },
+      "json": {
+        "job_id": "baf089f3-0774-4014-a8c6-103fde6c6ec4",
+        "state": "queued",
+        "team": "team-a",
+        "model_name": "demo-model",
+        "required_gpu_memory_gb": 24,
+        "timeout_ms": 5000,
+        "attempts": 0,
+        "simulated_gpu": null,
+        "result": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-a",
+      "json": {
+        "model_name": "demo-model",
+        "prompt": "Synthetic evidence prompt",
+        "team": "team-a",
+        "required_gpu_memory_gb": 24,
+        "idempotency_key": "stage3-demo"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "location": "/api/v1/inference/jobs/baf089f3-0774-4014-a8c6-103fde6c6ec4",
+        "x-correlation-id": "baf089f3-0774-4014-a8c6-103fde6c6ec4"
+      },
+      "json": {
+        "job_id": "baf089f3-0774-4014-a8c6-103fde6c6ec4",
+        "state": "running",
+        "team": "team-a",
+        "model_name": "demo-model",
+        "required_gpu_memory_gb": 24,
+        "timeout_ms": 5000,
+        "attempts": 1,
+        "simulated_gpu": {
+          "node": "gpu-sim-02",
+          "gpu_id": "gpu-0",
+          "memory_gb": 24
+        },
+        "result": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-a",
+      "json": {
+        "model_name": "demo-model",
+        "prompt": "Changed prompt",
+        "team": "team-a",
+        "required_gpu_memory_gb": 24,
+        "idempotency_key": "stage3-demo"
+      }
+    },
+    "response": {
+      "status": 409,
+      "headers": {},
+      "json": {
+        "detail": {
+          "code": "idempotency_conflict"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inference/jobs/baf089f3-0774-4014-a8c6-103fde6c6ec4",
+      "team": "team-b",
+      "json": null
+    },
+    "response": {
+      "status": 404,
+      "headers": {},
+      "json": {
+        "detail": {
+          "code": "job_not_found"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-b",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": []
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-a",
+      "json": {
+        "model_name": "demo-model",
+        "prompt": "",
+        "team": "team-a",
+        "required_gpu_memory_gb": 24,
+        "idempotency_key": "stage3-demo"
+      }
+    },
+    "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+        "detail": [
+          {
+            "loc": [
+              "body",
+              "prompt"
+            ],
+            "type": "string_too_short"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inference/jobs/baf089f3-0774-4014-a8c6-103fde6c6ec4",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+        "job_id": "baf089f3-0774-4014-a8c6-103fde6c6ec4",
+        "state": "running",
+        "team": "team-a",
+        "model_name": "demo-model",
+        "required_gpu_memory_gb": 24,
+        "timeout_ms": 5000,
+        "attempts": 1,
+        "simulated_gpu": {
+          "node": "gpu-sim-02",
+          "gpu_id": "gpu-0",
+          "memory_gb": 24
+        },
+        "result": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inference/jobs/baf089f3-0774-4014-a8c6-103fde6c6ec4",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+        "job_id": "baf089f3-0774-4014-a8c6-103fde6c6ec4",
+        "state": "succeeded",
+        "team": "team-a",
+        "model_name": "demo-model",
+        "required_gpu_memory_gb": 24,
+        "timeout_ms": 5000,
+        "attempts": 1,
+        "simulated_gpu": {
+          "node": "gpu-sim-02",
+          "gpu_id": "gpu-0",
+          "memory_gb": 24
+        },
+        "result": {
+          "source": "synthetic_mock",
+          "text": "Synthetic mock response 3dd4658f3c8bdd61"
+        },
+        "error": null
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": [
+        {
+          "job_id": "baf089f3-0774-4014-a8c6-103fde6c6ec4",
+          "state": "succeeded",
+          "team": "team-a",
+          "model_name": "demo-model",
+          "required_gpu_memory_gb": 24,
+          "timeout_ms": 5000,
+          "attempts": 1,
+          "simulated_gpu": {
+            "node": "gpu-sim-02",
+            "gpu_id": "gpu-0",
+            "memory_gb": 24
+          },
+          "result": {
+            "source": "synthetic_mock",
+            "text": "Synthetic mock response 3dd4658f3c8bdd61"
+          },
+          "error": null
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/reservations",
+      "team": "team-a",
+      "json": {
+        "model_name": "manual",
+        "team": "team-a",
+        "required_gpu_memory_gb": 24,
+        "priority": 0,
+        "gpu_count": 1
+      }
+    },
+    "response": {
+      "status": 201,
+      "headers": {},
+      "json": {
+        "reservation_id": "7e01c275-1383-4df7-8630-a41bb730aadb",
+        "workload": {
+          "model_name": "manual",
+          "required_gpu_memory_gb": 24,
+          "gpu_count": 1,
+          "team": "team-a",
+          "priority": 0,
+          "workload_id": null
+        },
+        "gpu": {
+          "node": "gpu-sim-02",
+          "gpu_id": "gpu-0",
+          "memory_gb": 24
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/inference/jobs",
+      "team": "team-a",
+      "json": {
+        "model_name": "demo-model",
+        "prompt": "Synthetic evidence prompt",
+        "team": "team-a",
+        "required_gpu_memory_gb": 24,
+        "idempotency_key": "cancel-demo"
+      }
+    },
+    "response": {
+      "status": 202,
+      "headers": {
+        "location": "/api/v1/inference/jobs/714736e0-cbf3-4d55-acee-caa4e57fca1f",
+        "x-correlation-id": "714736e0-cbf3-4d55-acee-caa4e57fca1f"
+      },
+      "json": {
+        "job_id": "714736e0-cbf3-4d55-acee-caa4e57fca1f",
+        "state": "queued",
+        "team": "team-a",
+        "model_name": "demo-model",
+        "required_gpu_memory_gb": 24,
+        "timeout_ms": 5000,
+        "attempts": 0,
+        "simulated_gpu": null,
+        "result": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "DELETE",
+      "path": "/api/v1/inference/jobs/714736e0-cbf3-4d55-acee-caa4e57fca1f",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+        "job_id": "714736e0-cbf3-4d55-acee-caa4e57fca1f",
+        "state": "cancelled",
+        "team": "team-a",
+        "model_name": "demo-model",
+        "required_gpu_memory_gb": 24,
+        "timeout_ms": 5000,
+        "attempts": 0,
+        "simulated_gpu": null,
+        "result": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "DELETE",
+      "path": "/api/v1/reservations/7e01c275-1383-4df7-8630-a41bb730aadb",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 204,
+      "headers": {},
+      "json": null
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "team": "team-a",
+      "json": null
+    },
+    "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+        "source": "simulated",
+        "gpus": [
+          {
+            "node": "gpu-sim-01",
+            "gpu_id": "gpu-0",
+            "memory_gb": 16,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-02",
+            "gpu_id": "gpu-0",
+            "memory_gb": 24,
+            "status": "available",
+            "reservation_id": null
+          },
+          {
+            "node": "gpu-sim-03",
+            "gpu_id": "gpu-0",
+            "memory_gb": 48,
+            "status": "occupied",
+            "reservation_id": null
+          }
+        ]
+      }
+    }
+  }
+]
