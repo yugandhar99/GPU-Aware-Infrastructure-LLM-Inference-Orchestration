@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Response, status
 
+from .kubernetes import KubernetesWorkload, WorkloadPlan, render_plan
 from .models import Inventory, Placement, Reservation, Workload
 from .scheduler import NoCapacity, Scheduler, WorkloadConflict
 
@@ -22,6 +23,18 @@ def create_app() -> FastAPI:
     @app.post("/api/v1/placements/plan")
     async def plan(workload: Workload) -> Placement:
         return scheduler.plan(workload)
+
+    @app.post("/api/v1/kubernetes/plans", responses={
+        409: {"description": "No eligible simulated GPU"},
+    })
+    async def kubernetes_plan(workload: KubernetesWorkload) -> WorkloadPlan:
+        placement = scheduler.plan(workload)
+        if placement.selected is None:
+            raise HTTPException(409, detail={
+                "code": "no_capacity",
+                "placement": placement.model_dump(mode="json"),
+            })
+        return render_plan(workload, placement)
 
     @app.post("/api/v1/reservations", status_code=status.HTTP_201_CREATED, responses={
         200: {"model": Reservation, "description": "Existing reservation replayed"},

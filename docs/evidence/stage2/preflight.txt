@@ -1,0 +1,34 @@
+Sanitized preflight and bootstrap record
+
+git status --short --branch
+## main...origin/main
+
+git switch -c feat/stage2-kubernetes-isolation
+Switched to a new branch 'feat/stage2-kubernetes-isolation'
+
+.venv/bin/python -m unittest discover -s tests -q
+10 Stage 1 tests passed before implementation.
+
+free -m / df -h . / nproc
+9994 MiB host memory available, 938 GiB disk available, 22 CPUs.
+
+docker version / kind version / kubectl version --client
+Docker 29.9.3, Kind v0.33.0, kubectl v1.37.3.
+Docker required sandbox escalation. The escalated Docker check succeeded.
+
+kind get clusters
+The dedicated name was absent. Existing unrelated clusters were left untouched.
+
+docker info --format 'Docker CPUs={{.NCPU}} memory_bytes={{.MemTotal}}'
+Docker CPUs=22 memory_bytes=16468312064
+
+kind create cluster --name gpu-llm-orchestrator-lab --kubeconfig .local/kubeconfig --config deploy/stage2/kind.yaml --retain --wait 120s
+kindest/node:v1.37.0
+Control plane Ready after 17s.
+Dedicated context: kind-gpu-llm-orchestrator-lab
+The repository-local kubeconfig is ignored by Git.
+
+The first Pod Security probe was rejected by Pod field validation because it
+combined privileged with allowPrivilegeEscalation=false. The final probe sets
+allowPrivilegeEscalation=true in a server-side dry run and exercises Restricted
+Pod Security admission. The final transcript includes both teams' results.
