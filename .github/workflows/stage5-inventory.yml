@@ -1,4 +1,4 @@
-name: Stage 5 Observability Vulnerability Inventory
+name: Stage 5 Observability Vulnerability Inventory 
 
 on:
   pull_request:
