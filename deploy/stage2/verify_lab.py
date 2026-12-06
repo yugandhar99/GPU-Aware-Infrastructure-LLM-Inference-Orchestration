@@ -1,6 +1,6 @@
 """Verify the newly created dedicated Kind lab from the repository root."""
 
-import asyncio
+import asyncio 
 import json
 import subprocess
 from copy import deepcopy
