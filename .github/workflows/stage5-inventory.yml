@@ -1,0 +1,26 @@
+name: Stage 5 Observability Vulnerability Inventory
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    name: Read-only Prometheus and Grafana vulnerability inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install checksum-pinned Trivy
+        run: |
+          bash deploy/stage5/install-trivy.sh "$RUNNER_TEMP/stage5-bin"
+          echo "$RUNNER_TEMP/stage5-bin" >> "$GITHUB_PATH"
+      - run: bash deploy/stage5/checks.sh build-grafana
+      - run: bash deploy/stage5/scan.sh refresh
+      - run: bash deploy/stage5/scan.sh inventory

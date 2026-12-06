@@ -1,0 +1,21 @@
+Version: 0.77.0
+Vulnerability DB:
+  Version: 2
+  UpdatedAt: 2026-12-06 01:12:45.359165251 +0000 UTC
+  NextUpdate: 2026-12-07 01:12:45.3591651 +0000 UTC
+  DownloadedAt: 2026-12-06 04:54:36.009845968 +0000 UTC
+ruff 0.17.6
+PyYAML 6.0.4
+1.7.12
+installed by downloading from release page
+built with go1.26.1 compiler for linux/amd64
+git version 2.53.0
+a07ae722a804dd03e748945c559459c0e23cd4d5
+a07ae722a804dd03e748945c559459c0e23cd4d5	refs/heads/main
+35d22afadd3115b83aeb679a77242d874e85f368293831c52147459e9576f554  docs/images/stage4-grafana.png
+Verified upstream action release refs:
+actions/checkout v6.0.2 de0fac2e4500dabe0009e67214ff5f5447ce83dd
+actions/setup-python v6.2.0 a309ff8b426b58ec0e2a45f0f869d46889d02405
+Verified upstream latest stable release refs:
+prometheus/prometheus v3.16.0
+grafana/grafana v13.3.2
