@@ -1,0 +1,114 @@
+name: Stage 5 CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tests and dependency integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14.10'
+      - run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r requirements.txt
+      - run: python -m pip check
+      - run: python -m unittest discover -s tests -v
+
+  static:
+    name: Static checks and Git history secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14.10'
+      - run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r deploy/stage5/requirements.txt
+      - run: python deploy/stage5/validate.py source
+      - run: ruff check --select E9,F63,F7,F82,S102,S307,S501,S506,S608,S609 orchestrator deploy tests docs/evidence
+      - run: python deploy/stage5/validate.py links
+      - run: bash deploy/stage5/checks.sh history
+
+  kubernetes:
+    name: Offline Kubernetes manifests and policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14.10'
+      - run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r deploy/stage5/requirements.txt
+      - name: Install checksum-pinned kubectl
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://dl.k8s.io/release/v1.37.3/bin/linux/amd64/kubectl --output "$RUNNER_TEMP/stage5-kubectl"
+          echo "9a1b55af2795b25dd288dbef62387db9b5530087ab918d28c6ad067f2e3cb07c  $RUNNER_TEMP/stage5-kubectl" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/stage5-bin"
+          install "$RUNNER_TEMP/stage5-kubectl" "$RUNNER_TEMP/stage5-bin/kubectl"
+          echo "$RUNNER_TEMP/stage5-bin" >> "$GITHUB_PATH"
+      - run: kubectl version --client
+      - run: python deploy/stage5/validate.py kubernetes
+      - run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_stage2.py -v
+
+  observability:
+    name: Compose, Prometheus and alert rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14.10'
+      - run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r deploy/stage5/requirements.txt
+      - run: bash deploy/stage5/checks.sh observability
+
+  container:
+    name: Build and smoke-test the hardened API container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: bash deploy/stage5/checks.sh build-api
+      - run: bash deploy/stage5/checks.sh smoke
+
+  security:
+    name: Trivy source, dependencies and API image gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install checksum-pinned Trivy
+        run: |
+          bash deploy/stage5/install-trivy.sh "$RUNNER_TEMP/stage5-bin"
+          echo "$RUNNER_TEMP/stage5-bin" >> "$GITHUB_PATH"
+      - run: bash deploy/stage5/checks.sh build-api
+      - run: bash deploy/stage5/scan.sh refresh
+      - run: bash deploy/stage5/scan.sh gate

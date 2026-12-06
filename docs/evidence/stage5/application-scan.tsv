@@ -1,0 +1,7 @@
+scan	component	class	advisory	package	severity	installed	fixed
+# requirements.txt: 18 pinned packages analyzed
+# deploy/stage5/requirements.txt: 2 pinned packages analyzed
+# dependencies: CRITICAL=0 HIGH=0 MEDIUM=0 LOW=0 UNKNOWN=0
+# api gpu-llm-orchestrator:stage5-audit sha256:5776cbf9c608b3ddb9bdc84550a2cc919ff3e77e133f4e56b9bbbd5882bf0233
+# api: CRITICAL=0 HIGH=0 MEDIUM=0 LOW=0 UNKNOWN=0
+# Source secret findings: 0

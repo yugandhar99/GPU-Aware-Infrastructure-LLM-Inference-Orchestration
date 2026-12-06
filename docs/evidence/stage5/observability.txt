@@ -1,0 +1,15 @@
+Docker Compose version v5.7.0
+PASS: three loopback-only services, Grafana login controls and API runtime sandbox
+Compose configuration valid
+Checking prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: prometheus.yml is valid prometheus config file syntax
+
+Checking alerts.yml
+  SUCCESS: 4 rules found
+
+Checking alerts.yml
+  SUCCESS: 4 rules found
+
+Processing test file: alerts.test.yml
+  SUCCESS

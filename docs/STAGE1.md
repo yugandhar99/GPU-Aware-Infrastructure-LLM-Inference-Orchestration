@@ -45,7 +45,7 @@ From the project root, use the Python 3.14.4 virtual environment with the pinned
 .venv/bin/python -m docs.evidence.stage1.capture_api
 ```
 
-The [capture script](evidence/stage1/capture_api.py) drives a fresh app through FastAPI TestClient with payloads validated by the application's `Workload` model and based on the existing test fixture. It checks HTTP statuses, replay identity, release, and capacity rejections before emitting JSON. Reservation UUIDs and test durations vary between runs. The subprocess logs and TestClient transcript are linked in the [README evidence section](../README.md#stage-1-evidence-and-verification).
+The [capture script](evidence/stage1/capture_api.py) drives a fresh app through FastAPI TestClient with payloads validated by the application's `Workload` model and based on the existing test fixture. It checks HTTP statuses, replay identity, release, and capacity rejections before emitting JSON. Reservation UUIDs and test durations vary between runs. The subprocess logs and TestClient transcript are linked in the [README evidence section](../README.md#verification).
 
 ## Local smoke test
 

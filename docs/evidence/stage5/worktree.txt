@@ -1,0 +1,35 @@
+PASS: 79 local Markdown links across 9 files; original dashboard PNG unchanged
+PASS: tracked and new files have no whitespace errors
+.local/kubeconfig
+.venv/bin/python
+.aws/credentials
+.kube/config
+deploy/stage4/secrets/grafana.env
+.env
+PASS: no tracked credentials, kubeconfig or virtual-environment paths
+## feat/stage5-devsecops-portfolio
+ M README.md
+ M deploy/stage4/compose.yaml
+ M docs/STAGE1.md
+?? .github/workflows/stage5-ci.yml
+?? .github/workflows/stage5-inventory.yml
+?? deploy/stage5/checks.sh
+?? deploy/stage5/install-trivy.sh
+?? deploy/stage5/requirements.txt
+?? deploy/stage5/scan.sh
+?? deploy/stage5/scan_report.py
+?? deploy/stage5/smoke.py
+?? deploy/stage5/validate.py
+?? docs/FINAL_AUDIT.md
+?? docs/STAGE5-SECURITY.md
+?? docs/STAGE5.md
+?? docs/evidence/stage5/api-smoke.txt
+?? docs/evidence/stage5/application-scan.tsv
+?? docs/evidence/stage5/checks.txt
+?? docs/evidence/stage5/grafana-smoke.txt
+?? docs/evidence/stage5/history.txt
+?? docs/evidence/stage5/images.txt
+?? docs/evidence/stage5/observability-scan.tsv
+?? docs/evidence/stage5/observability.txt
+?? docs/evidence/stage5/tooling.txt
+?? docs/evidence/stage5/worktree.txt
