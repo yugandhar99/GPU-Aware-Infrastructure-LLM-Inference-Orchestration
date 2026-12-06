@@ -1,6 +1,6 @@
 # Stage 5 · Security review
 
-Trivy 0.77.0 used advisory database schema 2, updated `2026-12-06T01:12:45.359165251Z` and downloaded `2026-12-06T04:54:36.009845968Z`. The update timestamp matches the Stage 4 database snapshot. Findings are counted per scanned component and package, so one CVE can appear in multiple rows. All severities are retained and no CVE suppressions are applied. [Stage 4 review](STAGE4-SECURITY.md) · [Stage 5 tool evidence](evidence/stage5/tooling.txt)
+The recorded local scans used Trivy 0.77.0 with advisory database schema 2, updated `2026-12-06T01:12:45.359165251Z` and downloaded `2026-12-06T04:54:36.009845968Z`. The update timestamp matches the Stage 4 database snapshot. Findings are counted per scanned component and package, so one CVE can appear in multiple rows. All severities are retained and no CVE suppressions are applied. [Stage 4 review](STAGE4-SECURITY.md) · [Stage 5 tool evidence](evidence/stage5/tooling.txt)
 
 | Scan target | Critical | High | Medium | Low | Unknown |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -34,6 +34,8 @@ Prometheus scrapes the fixed local API, and promtool reads repository configurat
 
 ## Acceptance boundary
 
-The application gate fails on High or Critical vulnerabilities in dependencies or the API image, any source secret match, missing dependency coverage, or scanner error. The dedicated observability inventory records all severities and exits successfully when scanning completes, regardless of findings. It is suitable for this local engineering audit only. A new Critical or High observability finding requires review before accepting that image for the demo. The workflow does not grant deployment approval.
+The application gate fails on High or Critical vulnerabilities in dependencies or the API image, any source secret match, missing dependency coverage, or scanner error. The dedicated observability inventory records all severities and exits successfully when scanning completes, regardless of findings. A new Critical or High observability finding requires review before accepting that image for the demo. The workflow does not grant deployment approval.
 
-Keep Grafana, Prometheus, and the API published on `127.0.0.1`. Grafana requires a private generated login and provisions only the local Prometheus datasource. Prometheus has no login. The API's caller-supplied `X-Team` header **is not authentication**. Do not expose these services publicly or use the inventory as a production acceptance decision.
+The inventory check passed on the final revision of [PR #4](https://github.com/yugandhar99/gpu-llm-orchestrator/pull/4), which merged at `07bcccc9928d824b08db92eb48aad0d18fc85a74`. A successful inventory check confirms scan completion. The table above records the local scan counts. Post-merge checks on `main` were outside this verification. [Stage 5 CI run 47612222361](https://github.com/yugandhar99/gpu-llm-orchestrator/actions/runs/47612222361) · [Observability vulnerability inventory run 47612222327](https://github.com/yugandhar99/gpu-llm-orchestrator/actions/runs/47612222327)
+
+This localhost-only portfolio prototype simulates GPU capacity and inference output. Keep Grafana, Prometheus, and the API published on `127.0.0.1`. Grafana requires a private generated login and provisions only the local Prometheus datasource. Prometheus has no login. The API's caller-supplied `X-Team` header **is not authentication**. Do not expose these services publicly or use the inventory as a production acceptance decision.

@@ -1,6 +1,6 @@
-# Final local engineering audit
+# Final engineering audit
 
-**PASS WITH LIMITATIONS.** The five stages have local evidence and the Stage 5 application gate passes against the recorded database. The localhost-only observability inventory retains 18 High findings. **CI NOT YET VERIFIED** on GitHub. The branch was created from clean `main` at `a07ae72`, which matched the live remote at the start of the audit.
+**PASS WITH LIMITATIONS.** The five stages have local evidence and the Stage 5 application gate passes against the recorded database. The recorded observability inventory retains 16 HIGH findings for Grafana and 2 for Prometheus. The project is a localhost-only portfolio prototype.
 
 | Stage | Implementation and result | Evidence |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | Priority | Findings and decision |
 | --- | --- |
 | P0 | No Critical findings or secret matches in the recorded scan scope. |
-| P1 | The API team identifier is spoofable by design, and Prometheus has no authentication. Both require a real access-control design before exposure beyond the local demo. |
+| P1 | The caller-supplied `X-Team` header does not authenticate callers, and Prometheus has no authentication. Both require a real access-control design before exposure beyond the local demo. |
 | P2 | Prometheus has 2 High findings and Grafana has 16, including the Grafana server OpenFGA advisory. Keep the stack on loopback with Grafana login enabled. Use updated service binaries after the fixes are packaged and verified. |
 | P3 | Prometheus has 4 Medium and 2 Unknown findings. Grafana has 42 Medium, 1 Low, and 4 Unknown. Review the full inventory at the next image update. |
 
@@ -23,4 +23,8 @@ GPU placement, VRAM capacity, and inference output are simulated. Job state and 
 
 The first sandboxed test run stalled at the Stage 3 concurrency test and was stopped. The approved host rerun passed all 35 tests and emitted the existing Starlette TestClient deprecation warning. CI pins Python 3.14.10.
 
-The seven hosted jobs are defined and both workflow files were linted locally. GitHub runner execution, checkout and tool installation in the hosted environment, and remote check reporting await an authorized push or pull request. No commit, push, pull request, or deployment is part of this audit. [Stage 5 guide](STAGE5.md) · [Working-tree checks](evidence/stage5/worktree.txt)
+## GitHub-hosted verification
+
+All five implementation stages are on `main` at `07bcccc9928d824b08db92eb48aad0d18fc85a74`, the merge commit for [PR #4](https://github.com/yugandhar99/gpu-llm-orchestrator/pull/4). GitHub reported seven successful checks on final PR revision `ff45f4ca8f9f504105fa6dd98af864f935ffe406`. Six checks ran in Stage 5 CI and one ran in the observability inventory. Post-merge checks on `main` were outside this verification. [Stage 5 CI run 47612222361](https://github.com/yugandhar99/gpu-llm-orchestrator/actions/runs/47612222361) · [Observability vulnerability inventory run 47612222327](https://github.com/yugandhar99/gpu-llm-orchestrator/actions/runs/47612222327)
+
+[Stage 5 guide](STAGE5.md) · [Local working-tree checks](evidence/stage5/worktree.txt)

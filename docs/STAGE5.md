@@ -1,8 +1,10 @@
 # Stage 5 · DevSecOps and local engineering audit
 
-The local and remote `main` refs matched `a07ae722a804dd03e748945c559459c0e23cd4d5` before branching. Stage 5 adds validation and tightens the Compose API runtime with a read-only root filesystem, all Linux capabilities dropped, and privilege escalation disabled via `no-new-privileges`.
+Stage 5 adds validation and tightens the Compose API runtime with a read-only root filesystem, all Linux capabilities dropped, and privilege escalation disabled via `no-new-privileges`.
 
 ## GitHub Actions
+
+[PR #4](https://github.com/yugandhar99/gpu-llm-orchestrator/pull/4) merged into `main` at `07bcccc9928d824b08db92eb48aad0d18fc85a74`. All seven checks passed on the final PR revision, with six checks in Stage 5 CI and one in the observability inventory. Post-merge checks on `main` were outside this verification. [Stage 5 CI run 47612222361](https://github.com/yugandhar99/gpu-llm-orchestrator/actions/runs/47612222361) · [Observability vulnerability inventory run 47612222327](https://github.com/yugandhar99/gpu-llm-orchestrator/actions/runs/47612222327)
 
 Both workflows run on pull requests and pushes to `main` on GitHub-hosted Ubuntu 24.04. They use read-only repository contents permission and disable checkout credential persistence. No project secrets, cloud credentials, Kubernetes cluster, GPU, deployment, or image publishing are required.
 
@@ -16,7 +18,7 @@ Both workflows run on pull requests and pushes to `main` on GitHub-hosted Ubuntu
 | Trivy source, dependencies and API image gate | Verify dependency scan coverage, require zero source secret findings and zero High/Critical findings in Python dependencies and the API image. Lower severities remain in the output. |
 | Read-only Prometheus and Grafana vulnerability inventory | Build Grafana, pull the pinned Prometheus image, and print all severities. Findings alone do not fail this separate workflow. Pull, build, scan, and report errors fail the job. The inventory is outside the application gate. |
 
-The standalone inventory is for the localhost-only demo boundary in the security review. Use the Actions job logs to inspect findings after hosted CI runs. [CI workflow](../.github/workflows/stage5-ci.yml) · [Inventory workflow](../.github/workflows/stage5-inventory.yml) · [Security review](STAGE5-SECURITY.md)
+The standalone inventory is for the localhost-only demo boundary in the security review. The inventory run linked above contains the hosted job log. [CI workflow](../.github/workflows/stage5-ci.yml) · [Inventory workflow](../.github/workflows/stage5-inventory.yml) · [Security review](STAGE5-SECURITY.md)
 
 ## Reproduce locally
 
@@ -45,5 +47,3 @@ git diff --check
 ```
 
 Source scanning uses a temporary snapshot of tracked and nonignored files. Raw Trivy JSON and the database stay in the ignored `.local/stage5/` directory. Sanitized dependency and vulnerability rows omit raw secret values. [Local evidence](evidence/stage5) · [Final audit](FINAL_AUDIT.md)
-
-**CI NOT YET VERIFIED.** The feature branch is local and the GitHub-hosted jobs have not executed.
