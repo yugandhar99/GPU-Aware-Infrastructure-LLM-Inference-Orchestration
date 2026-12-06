@@ -84,7 +84,41 @@ jobs:
           python-version: '3.14.10'
       - run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: -r deploy/stage5/requirements.txt
-      - run: bash deploy/stage5/checks.sh observability
+      - name: Validate Compose, Prometheus and alert rules
+        shell: bash
+        run: |
+          secrets_dir=deploy/stage4/secrets
+          grafana_env="$secrets_dir/grafana.env"
+          created_dir=false
+          created_env=false
+          cleanup() {
+            if [[ "$created_env" == true ]]; then
+              rm -- "$grafana_env"
+            fi
+            if [[ "$created_dir" == true ]]; then
+              rmdir -- "$secrets_dir"
+            fi
+          }
+          trap cleanup EXIT
+
+          if [[ ! -e "$grafana_env" && ! -L "$grafana_env" ]]; then
+            dummy_password=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+            umask 077
+            if [[ ! -d "$secrets_dir" ]]; then
+              mkdir -- "$secrets_dir"
+              created_dir=true
+            fi
+            # Some Compose versions require the env_file even for config validation.
+            set -C
+            exec {grafana_fd}>"$grafana_env"
+            created_env=true
+            set +C
+            printf '%s\n' 'GF_SECURITY_ADMIN_USER=ci-validation' \
+              "GF_SECURITY_ADMIN_PASSWORD=$dummy_password" >&"$grafana_fd"
+            exec {grafana_fd}>&-
+          fi
+
+          bash deploy/stage5/checks.sh observability
 
   container:
     name: Build and smoke-test the hardened API container
