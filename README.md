@@ -1,4 +1,4 @@
-# GPU-Aware Infra structure & LLM Inference Orchestration
+# GPU-Aware Infrastructure & LLM Inference Orchestration
 
 A CPU-only engineering lab that makes GPU placement, inference backpressure, workload isolation, and failure recovery observable on a single machine.
 
