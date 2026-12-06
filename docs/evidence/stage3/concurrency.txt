@@ -1,0 +1,12 @@
+/home/yetha/projects/gpu-llm-orchestrator/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_concurrent_idempotency_and_team_scoped_keys (test_stage3.StageThreeTests.test_concurrent_idempotency_and_team_scoped_keys) ... ok
+test_gpu_contention_and_managed_reservation_protection (test_stage3.StageThreeTests.test_gpu_contention_and_managed_reservation_protection) ... ok
+test_job_store_limit_retains_replay (test_stage3.StageThreeTests.test_job_store_limit_retains_replay) ... ok
+test_two_distinct_devices_run_concurrently (test_stage3.StageThreeTests.test_two_distinct_devices_run_concurrently) ... ok
+test_worker_and_queue_limits_with_cancellation (test_stage3.StageThreeTests.test_worker_and_queue_limits_with_cancellation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.230s
+
+OK

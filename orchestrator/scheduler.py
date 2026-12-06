@@ -20,7 +20,11 @@ class Scheduler:
         self._reservations: dict[UUID, Reservation] = {}
         self._by_device: dict[tuple[str, str], UUID] = {}
         self._by_workload: dict[tuple[str, str], UUID] = {}
+        self._managed: set[UUID] = set()
         self._lock = Lock()
+
+    def can_ever_fit(self, memory_gb: int) -> bool:
+        return any(gpu.status == "available" and gpu.memory_gb >= memory_gb for gpu in self._gpus)
 
     def _inventory(self) -> list[GpuStatus]:
         devices = []
@@ -52,14 +56,14 @@ class Scheduler:
         with self._lock:
             return self._plan(workload)
 
-    def reserve(self, workload: Workload) -> tuple[Reservation, bool]:
+    def reserve(self, workload: Workload, *, managed: bool = False) -> tuple[Reservation, bool]:
         with self._lock:
             if workload.workload_id is not None:
                 key = (workload.team, workload.workload_id)
                 existing_id = self._by_workload.get(key)
                 if existing_id is not None:
                     existing = self._reservations[existing_id]
-                    if existing.workload != workload:
+                    if existing.workload != workload or (existing_id in self._managed) != managed:
                         raise WorkloadConflict
                     return existing, False
 
@@ -69,6 +73,8 @@ class Scheduler:
 
             reservation = Reservation(reservation_id=uuid4(), workload=workload, gpu=placement.selected)
             self._reservations[reservation.reservation_id] = reservation
+            if managed:
+                self._managed.add(reservation.reservation_id)
             self._by_device[device_key(reservation.gpu)] = reservation.reservation_id
             if workload.workload_id is not None:
                 self._by_workload[(workload.team, workload.workload_id)] = reservation.reservation_id
@@ -76,13 +82,19 @@ class Scheduler:
 
     def reservations(self) -> list[Reservation]:
         with self._lock:
-            return list(self._reservations.values())
+            return [
+                reservation for reservation_id, reservation in self._reservations.items()
+                if reservation_id not in self._managed
+            ]
 
-    def release(self, reservation_id: UUID) -> bool:
+    def release(self, reservation_id: UUID, *, managed: bool = False) -> bool:
         with self._lock:
+            if (reservation_id in self._managed) != managed:
+                return False
             reservation = self._reservations.pop(reservation_id, None)
             if reservation is None:
                 return False
+            self._managed.discard(reservation_id)
             del self._by_device[device_key(reservation.gpu)]
             workload = reservation.workload
             if workload.workload_id is not None:
