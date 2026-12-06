@@ -1,0 +1,13 @@
+Compose configuration valid
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 4 rules found
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 4 rules found
+
+Processing test file: /stage4/alerts.test.yml
+  SUCCESS

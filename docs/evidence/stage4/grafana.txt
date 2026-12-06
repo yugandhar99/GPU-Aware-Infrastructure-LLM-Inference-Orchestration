@@ -1,0 +1,6 @@
+Accepted jobs and inference HTTP requests | A=28 samples, B=19 samples
+P95 local orchestration latency | A=19 samples, B=19 samples
+Queued and running jobs | A=28 samples, B=28 samples
+Job outcomes and rejections | A=112 samples, B=112 samples, C=28 samples
+SIMULATED GPU capacity and reservations | A=28 samples, B=28 samples, C=28 samples, D=28 samples
+Hypothetical worker recommendation | A=28 samples

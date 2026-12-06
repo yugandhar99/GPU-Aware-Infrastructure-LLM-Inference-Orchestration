@@ -1,0 +1,53 @@
+Trivy 0.77.0 | local image scans | vulnerability DB updated 2026-12-04 19:09 UTC
+All severity levels counted. High and Critical entries are listed per scanned component.
+
+gpu-llm-orchestrator:stage4-local
+CRITICAL=0 HIGH=12 MEDIUM=13 LOW=11 UNKNOWN=0
+Python | msgpack 1.1.2 | CVE-2026-114613 | fixed: 1.2.3
+Python | msgpack 1.1.2 | GHSA-6v7p-g79w-8964 | fixed: 1.2.1
+Python | setuptools 70.3.0 | CVE-2025-47273 | fixed: 78.1.1
+Python | urllib3 2.7.0 | CVE-2026-97687 | fixed: 2.8.0
+Python | urllib3 2.7.0 | CVE-2026-97689 | fixed: 2.8.0
+gpu-llm-orchestrator:stage4-local | busybox 1.37.0-r31 | CVE-2026-140044 | fixed: 1.37.0-r32
+gpu-llm-orchestrator:stage4-local | busybox-binsh 1.37.0-r31 | CVE-2026-140044 | fixed: 1.37.0-r32
+gpu-llm-orchestrator:stage4-local | libcrypto3 3.5.9-r0 | CVE-2026-107494 | fixed: 3.5.10-r0
+gpu-llm-orchestrator:stage4-local | libcrypto3 3.5.9-r0 | CVE-2026-124709 | fixed: 3.5.9-r2
+gpu-llm-orchestrator:stage4-local | libssl3 3.5.9-r0 | CVE-2026-107494 | fixed: 3.5.10-r0
+gpu-llm-orchestrator:stage4-local | libssl3 3.5.9-r0 | CVE-2026-124709 | fixed: 3.5.9-r2
+gpu-llm-orchestrator:stage4-local | ssl_client 1.37.0-r31 | CVE-2026-140044 | fixed: 1.37.0-r32
+
+grafana/grafana:13.3.1
+CRITICAL=0 HIGH=28 MEDIUM=62 LOW=11 UNKNOWN=6
+grafana/grafana:13.3.1 | busybox 1.37.0-r31 | CVE-2026-140044 | fixed: 1.37.0-r32
+grafana/grafana:13.3.1 | busybox-binsh 1.37.0-r31 | CVE-2026-140044 | fixed: 1.37.0-r32
+grafana/grafana:13.3.1 | libcrypto3 3.5.9-r0 | CVE-2026-107494 | fixed: 3.5.10-r0
+grafana/grafana:13.3.1 | libcrypto3 3.5.9-r0 | CVE-2026-124709 | fixed: 3.5.9-r2
+grafana/grafana:13.3.1 | libssl3 3.5.9-r0 | CVE-2026-107494 | fixed: 3.5.10-r0
+grafana/grafana:13.3.1 | libssl3 3.5.9-r0 | CVE-2026-124709 | fixed: 3.5.9-r2
+grafana/grafana:13.3.1 | ssl_client 1.37.0-r31 | CVE-2026-140044 | fixed: 1.37.0-r32
+usr/share/grafana/bin/grafana | github.com/openfga/openfga v1.18.3 | CVE-2026-137181 | fixed: 1.23.0
+usr/share/grafana/data/plugins-bundled/cloudwatch/gpx_grafana_cloudwatch_datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource/gpx_grafana_postgresql_datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/influxdb/gpx_grafana_influxdb_datasource_linux_amd64 | golang.org/x/net v0.60.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/jaeger/gpx_grafana-jaeger-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/loki/gpx_grafana-loki-datasource_linux_amd64 | golang.org/x/net v0.60.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/mssql/gpx_grafana-mssql-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64 | golang.org/x/net v0.58.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64 | golang.org/x/net v0.58.0 | CVE-2026-78669 | fixed: 0.60.0
+usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64 | stdlib v1.26.7 | CVE-2026-111943 | fixed: 1.26.10, 1.27.3
+usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64 | stdlib v1.26.7 | CVE-2026-78667 | fixed: 1.26.9, 1.27.2
+usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64 | stdlib v1.26.7 | CVE-2026-78669 | fixed: 1.26.9, 1.27.2
+usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64 | stdlib v1.26.7 | CVE-2026-97031 | fixed: 1.26.9, 1.27.2
+usr/share/grafana/data/plugins-bundled/opentsdb/gpx_grafana-opentsdb-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/stackdriver/gpx_grafana_cloudmonitoring_datasource_linux_amd64 | golang.org/x/net v0.60.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64 | github.com/grafana/tempo v1.5.1-0.20260910130453-bcfe9f230c1d | CVE-2026-21728 | fixed: 2.8.4, 2.9.2, 2.10.2
+usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64 | github.com/grafana/tempo v1.5.1-0.20260910130453-bcfe9f230c1d | CVE-2026-28377 | fixed: 2.10.3
+usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/share/grafana/data/plugins-bundled/zipkin/gpx_grafana-zipkin-datasource_linux_amd64 | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+
+prom/prometheus:v3.16.0-distroless
+CRITICAL=0 HIGH=2 MEDIUM=4 LOW=0 UNKNOWN=2
+usr/bin/prometheus | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0
+usr/bin/promtool | golang.org/x/net v0.61.0 | CVE-2026-78661 | fixed: 0.62.0

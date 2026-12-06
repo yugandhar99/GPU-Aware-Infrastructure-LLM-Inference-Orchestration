@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!orchestrator/
+!orchestrator/**/*.py
+!deploy/
+!deploy/stage4/
+!deploy/stage4/demo_app.py
